@@ -4,5 +4,5 @@
  * (Deploy > Manage deployments > salin Web app URL, berakhiran /exec).
  */
 window.TEMAN_CONFIG = {
-  API_URL: 'TEMPEL_URL_APPS_SCRIPT_DI_SINI'
+  API_URL: 'https://script.google.com/macros/s/AKfycbzQ7sZWLH4A49VUxeL7PPBPkANOs_ThYggyX4xjew2MAjJvRzvA01Y2IX7mJX0uLZU2/exec'
 };
