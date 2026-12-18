@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>TEMAN – Teman Kerja Transaksi Energi</title>
+<meta name="description" content="TEMAN – Teman Kerja Transaksi Energi, PLN UP3 Bontang">
+<meta name="theme-color" content="#0b5394">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TEMAN">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="config.js"></script>
+<style>
+  :root { --biru:#0b5394; --kuning:#f1c232; --abu:#eef2f6; --merah:#c62828; --hijau:#2e7d32; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--abu); color:#1d2733; font-size:16px; }
+  header { background:linear-gradient(135deg,#1a73c9,#0a3a75); color:#fff; padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top)); position:sticky; top:0; z-index:5; border-bottom:4px solid var(--kuning); display:flex; align-items:center; gap:10px; }
+  header img { width:40px; height:40px; border-radius:10px; flex:0 0 auto; }
+  header .judul { flex:1; min-width:0; }
+  header h1 { font-size:18px; margin:0; letter-spacing:2px; }
+  header h1 b { color:#ffd84d; }
+  header p { margin:1px 0 0; font-size:11px; opacity:.9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #userBar { font-size:12px; text-align:right; line-height:1.3; }
+  #userBar a { color:#ffd84d; font-weight:700; text-decoration:none; }
+  .hero { text-align:center; padding:8px 0 4px; }
+  .hero img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 18px rgba(11,83,148,.35); }
+  .hero h2 { border:0 !important; font-size:26px !important; letter-spacing:4px; margin:10px 0 0 !important; color:#0a3a75 !important; }
+  .hero h2 b { color:#1a73c9; }
+  .hero p { margin:2px 0 0; color:#666; font-size:14px; }
+  .modul { display:inline-block; background:#fff3c4; color:#7a5a00; font-size:12px; font-weight:700; border-radius:20px; padding:4px 10px; margin-bottom:10px; }
+  main { max-width:720px; margin:0 auto; padding:12px 12px 40px; }
+  .card { background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { font-size:15px; margin:0 0 6px; color:var(--biru); border-bottom:2px solid var(--kuning); padding-bottom:6px; }
+  .sub { font-size:12px; font-weight:700; margin:16px 0 0; color:#5a6775; text-transform:uppercase; letter-spacing:.4px; }
+  label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
+  .req::after { content:" *"; color:var(--merah); }
+  input, select, textarea { width:100%; padding:11px; border:1px solid #c3cdd8; border-radius:8px; font-size:16px; background:#fff; font-family:inherit; }
+  input[readonly], textarea[readonly] { background:#eef2f6; }
+  textarea { min-height:60px; resize:vertical; }
+  .row { display:flex; gap:8px; align-items:flex-end; }
+  .row > * { flex:1; min-width:0; }
+  .row > .auto { flex:0 0 auto; }
+  .btn { border:0; border-radius:8px; padding:11px 16px; font-size:15px; font-weight:600; background:var(--biru); color:#fff; cursor:pointer; }
+  .btn.sec { background:#dfe8f2; color:var(--biru); }
+  .btn.big { width:100%; padding:16px; font-size:17px; background:var(--hijau); margin-top:4px; }
+  .btn:disabled { opacity:.5; }
+  .radio { display:flex; gap:18px; flex-wrap:wrap; margin-top:2px; }
+  .radio label { font-weight:400; display:flex; align-items:center; gap:6px; margin:6px 0 0; font-size:15px; }
+  .radio input, .cek input { width:20px; height:20px; }
+  .cek { display:flex; align-items:center; gap:8px; font-weight:400; font-size:14px; margin-top:8px; }
+  .info { background:#e8f1fb; border-left:4px solid var(--biru); padding:10px; border-radius:6px; font-size:14px; margin-top:8px; }
+  .info.warn { background:#fdecea; border-left-color:var(--merah); }
+  .info.ok { background:#e8f5e9; border-left-color:var(--hijau); }
+  .kotak { border:1px solid #d6dee8; border-radius:10px; padding:4px 12px 12px; margin-top:10px; background:#fafcff; }
+  .foto-btn { display:block; text-align:center; padding:14px; border:2px dashed #9fb3c8; border-radius:8px; color:var(--biru); font-weight:600; margin-top:8px; cursor:pointer; }
+  .foto-prev img { width:100%; border-radius:8px; margin-top:8px; display:block; }
+  canvas.sig { width:100%; height:170px; border:2px dashed #9fb3c8; border-radius:8px; background:#fff; touch-action:none; display:block; }
+  .hidden { display:none !important; }
+  #loading { position:fixed; inset:0; background:rgba(255,255,255,.88); display:flex; align-items:center; justify-content:center; flex-direction:column; z-index:20; font-weight:600; text-align:center; padding:20px; }
+  .spin { width:42px; height:42px; border:4px solid #cfd8e3; border-top-color:var(--biru); border-radius:50%; animation:s 1s linear infinite; margin-bottom:12px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  small.hint { color:#667; font-size:12px; display:block; margin-top:4px; }
+  #err { position:sticky; bottom:10px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/icon-192.png" alt="TEMAN">
+  <div class="judul">
+    <h1><b>TE</b>MAN</h1>
+    <p>Teman Kerja Transaksi Energi &middot; PLN UP3 Bontang</p>
+  </div>
+  <div id="userBar" class="hidden"></div>
+</header>
+
+<main>
+  <!-- ================= LOGIN ================= -->
+  <div id="login" class="card">
+    <div class="hero">
+      <img src="icons/icon-512.png" alt="TEMAN">
+      <h2><b>TE</b>MAN</h2>
+      <p>Teman Kerja Transaksi Energi</p>
+    </div>
+    <label class="req" for="nip">NIP</label>
+    <input id="nip" autocomplete="username" autocapitalize="characters" placeholder="NIP petugas">
+    <label class="req" for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN pribadi"
+           onkeydown="if(event.key==='Enter')masuk()">
+    <div style="margin-top:14px"><button class="btn" type="button" style="width:100%" onclick="masuk()">Masuk</button></div>
+    <div id="loginMsg"></div>
+    <div id="installBox" class="hidden" style="margin-top:14px">
+      <button class="btn sec" type="button" style="width:100%" onclick="installApp()">📲 Install TEMAN di HP ini</button>
+    </div>
+    <div id="iosHint" class="info hidden">📲 <b>iPhone:</b> ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) lalu pilih <b>Tambahkan ke Layar Utama</b>.</div>
+    <small class="hint" style="text-align:center;margin-top:14px">Lupa PIN? Hubungi admin TE.</small>
+  </div>
+
+  <!-- ================= FORM ================= -->
+  <form id="f" class="hidden" onsubmit="return false" autocomplete="off">
+    <span class="modul">⚡ BA Pemasangan kWh Meter Sementara</span>
+
+    <div class="card">
+      <h2>1. Data Pelanggan</h2>
+      <label class="req" for="IDPEL">ID Pelanggan (IDPEL)</label>
+      <div class="row">
+        <input id="IDPEL" data-k="IDPEL" inputmode="numeric" maxlength="12" placeholder="12 digit">
+        <button class="btn auto" type="button" onclick="cariPlg()">Cari</button>
+      </div>
+      <div id="plgInfo"></div>
+      <label class="req" for="KODE_ULP">ULP</label>
+      <select id="KODE_ULP" data-k="KODE_ULP" onchange="gantiULP()"></select>
+      <small class="hint">Terisi otomatis dari data pelanggan. Pilih manual jika IDPEL tidak ada di database.</small>
+      <label class="req" for="NAMA">Nama</label>
+      <input id="NAMA" data-k="NAMA" readonly>
+      <label class="req" for="ALAMAT">Alamat</label>
+      <textarea id="ALAMAT" data-k="ALAMAT" readonly></textarea>
+      <label class="req" for="NO_HP">No HP Pelanggan</label>
+      <input id="NO_HP" data-k="NO_HP" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx">
+      <div class="row">
+        <div><label for="TARIF">Tarif</label><select id="TARIF" data-k="TARIF"></select></div>
+        <div><label for="DAYA">Daya (VA)</label><select id="DAYA" data-k="DAYA" onchange="gantiDaya()"></select></div>
+      </div>
+      <label class="req" for="PHASA_LAYANAN">Jumlah Phasa Layanan</label>
+      <select id="PHASA_LAYANAN" data-k="PHASA_LAYANAN" onchange="gantiPhasa(true)">
+        <option value="">- pilih -</option><option value="1 PHASA">1 PHASA</option><option value="3 PHASA">3 PHASA</option>
+      </select>
+      <small class="hint">Otomatis dari daya (DB_DAYA). Ubah jika kondisi di lapangan berbeda.</small>
+      <label class="req" for="JAM_LAPOR">Jam Lapor</label>
+      <input id="JAM_LAPOR" data-k="JAM_LAPOR" type="time">
+      <small class="hint">Otomatis jam saat form dibuka. Ubah jika laporan masuk lebih awal.</small>
+      <label class="req" for="NAMA_PELAPOR">Nama Pelapor</label>
+      <input id="NAMA_PELAPOR" data-k="NAMA_PELAPOR">
+      <small class="hint">Otomatis sama dengan nama pelanggan, ubah jika yang melapor orang lain.</small>
+    </div>
+
+    <div class="card">
+      <h2>2. Gangguan</h2>
+      <label class="req" for="PENYEBAB">Jenis Gangguan / Penyebab Meter Diganti</label>
+      <select id="PENYEBAB" data-k="PENYEBAB"></select>
+      <label id="lblKet" for="KETERANGAN">Keterangan Tambahan</label>
+      <textarea id="KETERANGAN" data-k="KETERANGAN" placeholder="Opsional"></textarea>
+      <label for="TINDAKAN">Tindakan Perbaikan</label>
+      <input id="TINDAKAN" data-k="TINDAKAN" value="Pasang kWh meter sementara">
+    </div>
+
+    <div class="card">
+      <h2>3. Dibongkar (kWh Meter Lama)</h2>
+      <label class="req">Ada Penggantian MCB?</label>
+      <div class="radio">
+        <label><input type="radio" name="GANTI_MCB" value="TIDAK" checked onchange="gantiMCB()"> Tidak</label>
+        <label><input type="radio" name="GANTI_MCB" value="YA" onchange="gantiMCB()"> Ada</label>
+      </div>
+      <div id="mcbLama" class="kotak hidden"></div>
+
+      <div class="sub">kWh Meter</div>
+      <label class="req">Jenis kWh Meter Lama</label>
+      <div class="radio">
+        <label><input type="radio" name="LAMA_KWH_JENIS" value="PRABAYAR" onchange="gantiJenisLama()"> Prabayar</label>
+        <label><input type="radio" name="LAMA_KWH_JENIS" value="PASCABAYAR" onchange="gantiJenisLama()"> Pascabayar</label>
+      </div>
+      <label for="pilihMerkLama">Merk / Type</label>
+      <select id="pilihMerkLama" onchange="gantiMerkLama()"></select>
+      <div id="manualMerkLama" class="row hidden">
+        <div><label class="req" for="LAMA_KWH_MERK">Merk</label><input id="LAMA_KWH_MERK" data-k="LAMA_KWH_MERK"></div>
+        <div><label for="LAMA_KWH_TYPE">Type</label><input id="LAMA_KWH_TYPE" data-k="LAMA_KWH_TYPE"></div>
+      </div>
+      <label class="req" for="LAMA_KWH_NO_SERI">Nomor Seri</label>
+      <input id="LAMA_KWH_NO_SERI" data-k="LAMA_KWH_NO_SERI">
+      <div class="row">
+        <div><label for="LAMA_KWH_ARUS">Arus</label><input id="LAMA_KWH_ARUS" data-k="LAMA_KWH_ARUS"></div>
+        <div><label for="LAMA_KWH_TEGANGAN">Tegangan</label><input id="LAMA_KWH_TEGANGAN" data-k="LAMA_KWH_TEGANGAN"></div>
+      </div>
+      <small class="hint">Arus & tegangan otomatis dari phasa layanan, bisa diubah.</small>
+      <label class="req" id="lblLamaStand" for="LAMA_STAND">Stand meter / Sisa kWh</label>
+      <input id="LAMA_STAND" data-k="LAMA_STAND" inputmode="decimal" placeholder="cth: 39374.08">
+      <label class="cek"><input type="checkbox" id="lamaTT" onchange="toggleTT()"> Stand tidak terbaca (meter terbakar / layar mati)</label>
+      <div id="segelLama"></div>
+      <label class="req">Foto kWh Meter Lama</label>
+      <label class="foto-btn" for="fotoLamaIn">📷 Ambil Foto kWh Meter Lama</label>
+      <input id="fotoLamaIn" type="file" accept="image/*" capture="environment" class="hidden" onchange="ambilFoto(this,'lama')">
+      <div id="fotoLamaPrev" class="foto-prev"></div>
+    </div>
+
+    <div class="card">
+      <h2>4. Dipasang (kWh Meter Sementara)</h2>
+      <div id="mcbBaru" class="kotak hidden"></div>
+
+      <div class="sub">kWh Meter Sementara</div>
+      <label class="req" for="cariMeter">Cari Nomor / Merk Meter Sementara</label>
+      <div class="row">
+        <input id="cariMeter" placeholder="Ketik nomor meter atau merk" oninput="isiMeter()">
+        <button class="btn sec auto" type="button" onclick="muatMeter()">↻</button>
+      </div>
+      <select id="BARU_NO_METER" data-k="BARU_NO_METER" onchange="pilihMeter()" style="margin-top:8px"></select>
+      <div id="meterInfo"></div>
+      <label class="req" id="lblBaruStand" for="BARU_STAND">Stand meter / Sisa kWh</label>
+      <input id="BARU_STAND" data-k="BARU_STAND" inputmode="decimal">
+      <div id="segelBaru"></div>
+      <label class="req">Foto kWh Meter Sementara</label>
+      <label class="foto-btn" for="fotoBaruIn">📷 Ambil Foto kWh Meter Sementara</label>
+      <input id="fotoBaruIn" type="file" accept="image/*" capture="environment" class="hidden" onchange="ambilFoto(this,'baru')">
+      <div id="fotoBaruPrev" class="foto-prev"></div>
+    </div>
+
+    <div class="card">
+      <h2>5. Petugas Yantek</h2>
+      <label class="req" for="PETUGAS_1">Petugas 1</label><select id="PETUGAS_1" data-k="PETUGAS_1" class="ptg"></select>
+      <label for="PETUGAS_2">Petugas 2</label><select id="PETUGAS_2" data-k="PETUGAS_2" class="ptg"></select>
+      <label for="PETUGAS_3">Petugas 3</label><select id="PETUGAS_3" data-k="PETUGAS_3" class="ptg"></select>
+      <label for="PETUGAS_4">Petugas 4</label><select id="PETUGAS_4" data-k="PETUGAS_4" class="ptg"></select>
+    </div>
+
+    <div class="card">
+      <h2>6. Tanda Tangan</h2>
+      <div class="row"><label class="req">Tanda Tangan Petugas (Petugas 1)</label>
+        <button class="btn sec auto" type="button" onclick="sigPetugas.clear()">Hapus</button></div>
+      <canvas id="sigPetugas" class="sig"></canvas>
+      <div class="row" style="margin-top:12px"><label class="req">Tanda Tangan Pelapor / Pelanggan</label>
+        <button class="btn sec auto" type="button" onclick="sigPelanggan.clear()">Hapus</button></div>
+      <canvas id="sigPelanggan" class="sig"></canvas>
+      <div id="gpsInfo" class="info">📍 Lokasi: belum diambil</div>
+    </div>
+
+    <div id="err"></div>
+    <button class="btn big" type="button" id="btnSimpan" onclick="simpan()">💾 SIMPAN BERITA ACARA</button>
+  </form>
+
+  <!-- ================= HASIL ================= -->
+  <div id="hasil" class="card hidden">
+    <h2>✅ Berita Acara Tersimpan</h2>
+    <p>Nomor BA: <b id="hasilNo"></b></p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+      <button class="btn" type="button" onclick="unduhPdf()">⬇️ Unduh PDF ke HP</button>
+      <button class="btn" type="button" id="btnShare" onclick="bagikanPdf()" style="background:var(--hijau)">📤 Bagikan PDF (WhatsApp, dll)</button>
+      <a id="hasilPdf" href="#" target="_blank" rel="noopener" class="btn sec" style="text-decoration:none;text-align:center">Buka di Google Drive (khusus akun yang diberi akses)</a>
+      <div id="shareMsg"></div>
+      <button class="btn sec" type="button" onclick="baru()">+ Buat BA Baru</button>
+    </div>
+  </div>
+</main>
+
+<div id="loading" class="hidden"><div class="spin"></div><div id="loadingText">Memproses...</div></div>
+
+<script>
+/* ===================== DATA ===================== */
+var PIN = '', USER = null, METER = [], PETUGAS = [], ULP = [], DAYA = [], MCB = [], MERK_METER = [];
+var GPS = null;
+var PDF = null; /* { blob, nama } BA terakhir */
+var FOTO = { lama: null, baru: null };
+var LAIN = '__LAINNYA__';
+var TARIF = ['R1', 'R1M', 'R1MT', 'R1T', 'R2', 'R2T', 'R3', 'R3T', 'B1', 'B1T', 'B2', 'B2T', 'B3', 'S1', 'S1T', 'S2', 'S2T', 'S3', 'P1', 'P2', 'P3', 'I1', 'I1T', 'I2', 'I3', 'L', 'LAINNYA'];
+
+/* ===================== UTIL ===================== */
+function $(id) { return document.getElementById(id); }
+function opsi(sel, value, text) { var o = document.createElement('option'); o.value = value; o.textContent = text; sel.appendChild(o); return o; }
+function isiSelect(el, list, kosong) {
+  el.innerHTML = '';
+  if (kosong !== undefined) opsi(el, '', kosong);
+  list.forEach(function (v) { opsi(el, v, v); });
+}
+function loading(on, teks) { $('loading').classList.toggle('hidden', !on); if (teks) $('loadingText').textContent = teks; }
+function pesan(elId, teks, jenis) { $(elId).innerHTML = teks ? '<div class="info ' + (jenis || '') + '">' + teks + '</div>' : ''; }
+function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+function angkaPhasa(v) { var m = String(v || '').match(/[13]/); return m ? m[0] : ''; }
+function radio(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; }
+function jamSekarang() {
+  return new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+/* Panggil API Apps Script (alamat di config.js). Dikirim sebagai text/plain agar tidak perlu izin CORS tambahan. */
+function server(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (!window.TEMAN_CONFIG || !TEMAN_CONFIG.API_URL || TEMAN_CONFIG.API_URL.indexOf('script.google.com') < 0)
+    return Promise.reject(new Error('Alamat API belum diisi di config.js.'));
+  if (!navigator.onLine) return Promise.reject(new Error('Tidak ada koneksi internet. Coba lagi saat ada sinyal.'));
+  return fetch(TEMAN_CONFIG.API_URL, {
+    method: 'POST', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, args: args })
+  }).then(function (r) {
+    if (!r.ok) throw new Error('Server error (' + r.status + '). Coba lagi.');
+    return r.json();
+  }).then(function (j) {
+    if (!j.ok) {
+      var msg = String(j.error || 'Terjadi kesalahan.');
+      if (msg.indexOf('SESI_HABIS') === 0) { keluar(true); msg = msg.replace('SESI_HABIS: ', ''); }
+      throw new Error(msg);
+    }
+    return j.data;
+  }, function (e) {
+    if (e instanceof TypeError) throw new Error('Gagal terhubung ke server. Periksa sinyal internet.');
+    throw e;
+  });
+}
+
+/* ===================== SESI LOGIN ===================== */
+function simpanSesi(u) { try { localStorage.setItem('teman_sesi', JSON.stringify(u)); } catch (e) {} }
+function bacaSesi() { try { return JSON.parse(localStorage.getItem('teman_sesi') || 'null'); } catch (e) { return null; } }
+function tampilUser() {
+  var b = $('userBar');
+  if (!USER) { b.classList.add('hidden'); return; }
+  b.innerHTML = esc(USER.nama) + '<br><a href="#" onclick="keluar();return false">Keluar</a>';
+  b.classList.remove('hidden');
+}
+function keluar(diam) {
+  var tok = PIN;
+  PIN = ''; USER = null;
+  try { localStorage.removeItem('teman_sesi'); } catch (e) {}
+  if (tok && !diam) server('logout', tok).catch(function () {});
+  tampilUser();
+  $('f').classList.add('hidden'); $('hasil').classList.add('hidden');
+  $('login').classList.remove('hidden');
+  $('pin').value = '';
+  if (diam) pesan('loginMsg', 'Sesi berakhir, silakan login ulang.', 'warn');
+}
+function terapkanDefaultUser() {
+  if (!USER) return;
+  if (USER.kodeUlp && !$('KODE_ULP').value) { $('KODE_ULP').value = USER.kodeUlp; gantiULP(); }
+  var p1 = $('PETUGAS_1');
+  if (p1 && !p1.value && Array.prototype.some.call(p1.options, function (o) { return o.value === USER.nama; })) p1.value = USER.nama;
+}
+/* Pilih nilai di dropdown; jika belum ada di daftar, tambahkan. Kosong = dilewati. */
+function setPilihan(sel, v) {
+  v = String(v || '').trim();
+  if (!v) { sel.value = ''; return; }
+  var cocok = Array.prototype.filter.call(sel.options, function (o) { return o.value.toUpperCase() === v.toUpperCase(); })[0];
+  if (!cocok) cocok = opsi(sel, v, v);
+  sel.value = cocok.value;
+}
+
+/* ===================== BLOK MCB & SEGEL ===================== */
+function blokMCB(p, judul) {
+  return '<div class="sub">' + judul + '</div>' +
+    '<label class="req" for="' + p + '_pilihMCB">Merk / Type MCB</label><select id="' + p + '_pilihMCB" onchange="gantiMerkMCB(\'' + p + '\')"></select>' +
+    '<div id="' + p + '_manualMCB" class="row hidden">' +
+      '<div><label class="req" for="' + p + '_MCB_MERK">Merk</label><input id="' + p + '_MCB_MERK" data-k="' + p + '_MCB_MERK"></div>' +
+      '<div><label for="' + p + '_MCB_TYPE">Type</label><input id="' + p + '_MCB_TYPE" data-k="' + p + '_MCB_TYPE"></div></div>' +
+    '<label for="' + p + '_MCB_UKURAN">Ukuran MCB</label><input id="' + p + '_MCB_UKURAN" data-k="' + p + '_MCB_UKURAN" placeholder="cth: 6 A / 3x16 A">' +
+    radioSegel(p + '_MCB_SEGEL', 'Segel MCB') +
+    '<label for="' + p + '_MCB_NO_SEGEL">No Segel MCB</label><input id="' + p + '_MCB_NO_SEGEL" data-k="' + p + '_MCB_NO_SEGEL">';
+}
+function blokSegel(p) {
+  return radioSegel(p + '_SEGEL_TERMINAL', 'Segel Terminal kWh Meter') +
+    '<label for="' + p + '_NO_SEGEL_TERMINAL">No Segel Terminal</label><input id="' + p + '_NO_SEGEL_TERMINAL" data-k="' + p + '_NO_SEGEL_TERMINAL">' +
+    radioSegel(p + '_SEGEL_OA', 'Segel OA Kast') +
+    '<label for="' + p + '_NO_SEGEL_OA">No Segel OA Kast</label><input id="' + p + '_NO_SEGEL_OA" data-k="' + p + '_NO_SEGEL_OA">';
+}
+function radioSegel(name, label) {
+  return '<label>' + label + '</label><div class="radio">' +
+    '<label><input type="radio" name="' + name + '" value="ADA"> Ada</label>' +
+    '<label><input type="radio" name="' + name + '" value="TIDAK"> Tidak</label></div>';
+}
+
+/* ===================== LOGIN & INIT ===================== */
+function masuk() {
+  var nip = $('nip').value.trim(), p = $('pin').value.trim();
+  if (!nip || !p) return pesan('loginMsg', 'Isi NIP dan PIN terlebih dahulu.', 'warn');
+  loading(true, 'Masuk...');
+  server('login', nip, p).then(function (u) {
+    USER = u; PIN = u.token; simpanSesi(u);
+    pesan('loginMsg', '');
+    return mulai();
+  }).catch(function (e) {
+    pesan('loginMsg', esc(e.message), 'warn');
+  }).then(function () { loading(false); });
+}
+function mulai() {
+  loading(true, 'Memuat data...');
+  return server('getInitData', PIN).then(function (data) {
+    siapkanForm(data);
+    tampilUser();
+    $('login').classList.add('hidden');
+    $('f').classList.remove('hidden');
+    sigPetugas.resize(); sigPelanggan.resize();
+    terapkanDefaultUser();
+    ambilGPS();
+  }).catch(function (e) {
+    if (!USER) return;
+    pesan('loginMsg', esc(e.message), 'warn');
+    $('login').classList.remove('hidden');
+  }).then(function () { loading(false); });
+}
+
+function siapkanForm(data) {
+  $('mcbLama').innerHTML = blokMCB('LAMA', 'MCB Dibongkar');
+  $('mcbBaru').innerHTML = blokMCB('BARU', 'MCB Dipasang');
+  $('segelLama').innerHTML = blokSegel('LAMA');
+  $('segelBaru').innerHTML = blokSegel('BARU');
+  isiSelect($('TARIF'), TARIF, '- pilih -');
+
+  DAYA = data.daya || [];
+  MCB = data.mcb || [];
+  MERK_METER = data.merkMeter || [];
+  isiSelect($('DAYA'), DAYA.map(function (d) { return d.DAYA; }), '- pilih -');
+
+  var peny = (data.penyebab || []).slice();
+  if (peny.map(function (x) { return x.toUpperCase(); }).indexOf('LAINNYA') < 0) peny.push('LAINNYA');
+  isiSelect($('PENYEBAB'), peny, '- pilih penyebab -');
+  $('PENYEBAB').onchange = function () {
+    var lain = this.value.toUpperCase() === 'LAINNYA';
+    $('lblKet').classList.toggle('req', lain);
+    $('KETERANGAN').placeholder = lain ? 'Wajib: tuliskan penyebabnya' : 'Opsional';
+  };
+
+  ULP = data.ulp || [];
+  var su = $('KODE_ULP'); su.innerHTML = '';
+  opsi(su, '', '- pilih ULP -');
+  ULP.forEach(function (u) { opsi(su, u.KODE_ULP, u.NAMA_ULP + ' (' + u.KODE_ULP + ')'); });
+  PETUGAS = data.petugas || [];
+  METER = data.meter || [];
+
+  $('JAM_LAPOR').value = jamSekarang();
+  gantiULP();
+  gantiPhasa(false);
+  gantiJenisLama();
+}
+
+/* ===================== PELANGGAN ===================== */
+function cariPlg() {
+  var id = $('IDPEL').value.replace(/\D/g, '');
+  $('IDPEL').value = id;
+  if (id.length !== 12) return pesan('plgInfo', 'IDPEL harus 12 digit.', 'warn');
+  loading(true, 'Mencari pelanggan...');
+  server('cariPelanggan', PIN, id).then(function (p) {
+    if (p) {
+      $('NAMA').value = p.NAMA; $('ALAMAT').value = p.ALAMAT;
+      $('NAMA').readOnly = true; $('ALAMAT').readOnly = true;
+      $('NAMA_PELAPOR').value = p.NAMA;
+      if (p.KODE_ULP) { $('KODE_ULP').value = p.KODE_ULP; gantiULP(); }
+      setPilihan($('TARIF'), p.TARIF);
+      setPilihan($('DAYA'), p.DAYA);
+      gantiDaya();
+      pesan('plgInfo', '✔ Pelanggan ditemukan.' +
+        ((!p.TARIF || !p.DAYA) ? ' Tarif/daya di database kosong, silakan pilih manual bila diketahui.' : ''), 'ok');
+    } else {
+      $('NAMA').value = ''; $('ALAMAT').value = '';
+      $('NAMA').readOnly = false; $('ALAMAT').readOnly = false;
+      pesan('plgInfo', 'IDPEL tidak ada di database. Silakan isi nama, alamat, ULP, dan daya secara manual.', 'warn');
+    }
+  }).catch(function (e) { pesan('plgInfo', esc(e.message), 'warn'); })
+    .then(function () { loading(false); });
+}
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'NAMA' && !$('NAMA').readOnly) $('NAMA_PELAPOR').value = e.target.value;
+});
+
+/* ===================== DAYA & PHASA ===================== */
+function dataDaya() {
+  var v = $('DAYA').value;
+  return DAYA.filter(function (d) { return d.DAYA === v; })[0] || null;
+}
+function gantiDaya() {
+  var d = dataDaya();
+  if (d && d.PHASA) $('PHASA_LAYANAN').value = angkaPhasa(d.PHASA) === '3' ? '3 PHASA' : '1 PHASA';
+  gantiPhasa(true);
+}
+/* Contoh arus & tegangan standar per phasa (diambil dari baris DB_DAYA pertama dengan phasa tsb) */
+function standarPhasa(ph) {
+  return DAYA.filter(function (d) { return angkaPhasa(d.PHASA) === ph; })[0] || null;
+}
+function gantiPhasa(isiUlang) {
+  var ph = angkaPhasa($('PHASA_LAYANAN').value);
+  var d = dataDaya();
+  var acuan = (d && angkaPhasa(d.PHASA) === ph) ? d : standarPhasa(ph);
+  if (isiUlang && acuan) {
+    $('LAMA_KWH_ARUS').value = acuan.ARUS || '';
+    $('LAMA_KWH_TEGANGAN').value = acuan.TEGANGAN || '';
+    var uk = (d && angkaPhasa(d.PHASA) === ph) ? d.UKURAN_MCB : '';
+    ['LAMA', 'BARU'].forEach(function (p) { if ($(p + '_MCB_UKURAN')) $(p + '_MCB_UKURAN').value = uk; });
+  }
+  isiPilihMCB('LAMA'); isiPilihMCB('BARU');
+  isiMeter();
+}
+
+/* ===================== MCB ===================== */
+function gantiMCB() {
+  var ya = radio('GANTI_MCB') === 'YA';
+  $('mcbLama').classList.toggle('hidden', !ya);
+  $('mcbBaru').classList.toggle('hidden', !ya);
+  if (ya) gantiPhasa(true);
+}
+function isiPilihMCB(p) {
+  var sel = $(p + '_pilihMCB'); if (!sel) return;
+  var lama = sel.value, ph = angkaPhasa($('PHASA_LAYANAN').value);
+  sel.innerHTML = '';
+  opsi(sel, '', ph ? '- pilih merk/type MCB -' : '- pilih phasa layanan dulu -');
+  MCB.forEach(function (m, i) {
+    if (ph && angkaPhasa(m.PHASA) && angkaPhasa(m.PHASA) !== ph) return;
+    opsi(sel, String(i), m.MERK + (m.TYPE ? ' – ' + m.TYPE : ''));
+  });
+  opsi(sel, LAIN, 'LAINNYA (ketik manual)');
+  if (lama && Array.prototype.some.call(sel.options, function (o) { return o.value === lama; })) sel.value = lama;
+  gantiMerkMCB(p);
+}
+function gantiMerkMCB(p) {
+  var v = $(p + '_pilihMCB').value;
+  var manual = v === LAIN;
+  $(p + '_manualMCB').classList.toggle('hidden', !manual);
+  if (!manual) {
+    var m = v !== '' ? MCB[parseInt(v, 10)] : null;
+    $(p + '_MCB_MERK').value = m ? m.MERK : '';
+    $(p + '_MCB_TYPE').value = m ? m.TYPE : '';
+  } else if ($(p + '_MCB_MERK').dataset.dariDb === '1') {
+    $(p + '_MCB_MERK').value = ''; $(p + '_MCB_TYPE').value = '';
+  }
+  $(p + '_MCB_MERK').dataset.dariDb = manual ? '0' : '1';
+}
+
+/* ===================== MERK kWh LAMA ===================== */
+function gantiJenisLama() {
+  var j = radio('LAMA_KWH_JENIS');
+  $('lblLamaStand').textContent = j === 'PRABAYAR' ? 'Sisa kWh (pulsa) Meter Lama' : 'Stand Meter Lama (kWh)';
+  var sel = $('pilihMerkLama'), lama = sel.value;
+  sel.innerHTML = '';
+  opsi(sel, '', j ? '- pilih merk/type -' : '- pilih jenis meter dulu -');
+  MERK_METER.forEach(function (m, i) {
+    if (j && m.JENIS && m.JENIS !== j) return;
+    opsi(sel, String(i), m.MERK + (m.TYPE ? ' – ' + m.TYPE : ''));
+  });
+  opsi(sel, LAIN, 'LAINNYA (ketik manual)');
+  if (lama && Array.prototype.some.call(sel.options, function (o) { return o.value === lama; })) sel.value = lama;
+  gantiMerkLama();
+}
+function gantiMerkLama() {
+  var v = $('pilihMerkLama').value, manual = v === LAIN;
+  $('manualMerkLama').classList.toggle('hidden', !manual);
+  if (!manual) {
+    var m = v !== '' ? MERK_METER[parseInt(v, 10)] : null;
+    $('LAMA_KWH_MERK').value = m ? m.MERK : '';
+    $('LAMA_KWH_TYPE').value = m ? m.TYPE : '';
+  } else if ($('LAMA_KWH_MERK').dataset.dariDb === '1') {
+    $('LAMA_KWH_MERK').value = ''; $('LAMA_KWH_TYPE').value = '';
+  }
+  $('LAMA_KWH_MERK').dataset.dariDb = manual ? '0' : '1';
+}
+
+/* ===================== ULP & PETUGAS ===================== */
+function ulpTerpilih() { return $('KODE_ULP').value; }
+function namaULP() {
+  var k = ulpTerpilih();
+  var u = ULP.filter(function (x) { return x.KODE_ULP === k; })[0];
+  return u ? u.NAMA_ULP : 'UP3 Bontang';
+}
+function gantiULP() { isiPetugas(); isiMeter(); }
+function isiPetugas() {
+  var k = ulpTerpilih();
+  var list = PETUGAS.filter(function (p) { return !p.KODE_ULP || p.KODE_ULP === k; }).map(function (p) { return p.NAMA; });
+  document.querySelectorAll('.ptg').forEach(function (s, i) {
+    var lama = s.value;
+    if (!k) { s.innerHTML = '<option value="">- pilih ULP dulu -</option>'; return; }
+    isiSelect(s, list, i === 0 ? '- pilih petugas -' : '- tidak ada -');
+    if (lama && list.indexOf(lama) >= 0) s.value = lama;
+  });
+}
+
+/* ===================== METER SEMENTARA ===================== */
+function muatMeter() {
+  loading(true, 'Memuat daftar meter...');
+  server('getMeterTersedia', PIN).then(function (m) { METER = m || []; isiMeter(); })
+    .catch(function (e) { alertErr(e.message); }).then(function () { loading(false); });
+}
+function isiMeter() {
+  var q = ($('cariMeter').value || '').toLowerCase().trim();
+  var sel = $('BARU_NO_METER'), lama = sel.value;
+  var k = ulpTerpilih(), ph = angkaPhasa($('PHASA_LAYANAN').value);
+  var list = (!k || !ph) ? [] : METER.filter(function (m) {
+    return (!m.KODE_ULP || m.KODE_ULP === k) &&
+      (!angkaPhasa(m.PHASA) || angkaPhasa(m.PHASA) === ph) &&
+      (!q || (m.NAMA + ' ' + m.NO_METER + ' ' + m.MERK + ' ' + m.TYPE).toLowerCase().indexOf(q) >= 0);
+  });
+  sel.innerHTML = '';
+  opsi(sel, '', !k ? '- pilih ULP dulu -' : !ph ? '- pilih phasa layanan dulu -' :
+    (list.length ? '- pilih meter ' + ph + ' phasa (' + list.length + ' tersedia) -' : 'Tidak ada meter ' + ph + ' phasa tersedia'));
+  list.forEach(function (m) {
+    opsi(sel, m.NO_METER, (m.NAMA ? m.NAMA + ' • ' : '') + m.NO_METER + ' • ' + m.MERK + ' ' + m.TYPE + ' • ' + m.PHASA + ' ' + m.JENIS);
+  });
+  if (lama && list.some(function (m) { return m.NO_METER === lama; })) sel.value = lama;
+  pilihMeter();
+}
+function meterTerpilih() {
+  var v = $('BARU_NO_METER').value;
+  return METER.filter(function (m) { return m.NO_METER === v; })[0] || null;
+}
+function pilihMeter() {
+  var m = meterTerpilih();
+  if (!m) { $('meterInfo').innerHTML = ''; $('lblBaruStand').textContent = 'Stand meter / Sisa kWh'; return; }
+  $('meterInfo').innerHTML = '<div class="info ok">' +
+    (m.NAMA ? '<b>' + esc(m.NAMA) + '</b><br>' : '') +
+    '<b>No Meter:</b> ' + esc(m.NO_METER) + '<br><b>Merk:</b> ' + esc(m.MERK) +
+    '<br><b>Type:</b> ' + esc(m.TYPE) + '<br><b>Tahun:</b> ' + esc(m.TAHUN) +
+    '<br><b>Phasa / Jenis:</b> ' + esc(m.PHASA) + ' / ' + esc(m.JENIS) +
+    '<br><b>Arus / Tegangan:</b> ' + esc(m.ARUS) + ' / ' + esc(m.TEGANGAN) + '</div>';
+  $('lblBaruStand').textContent = m.JENIS === 'PRABAYAR' ? 'Sisa kWh (pulsa) Meter Sementara' : 'Stand Meter Sementara (kWh)';
+}
+
+/* ===================== STAND LAMA ===================== */
+function toggleTT() {
+  var tt = $('lamaTT').checked;
+  $('LAMA_STAND').value = tt ? 'TIDAK TERBACA' : '';
+  $('LAMA_STAND').readOnly = tt;
+}
+
+/* ===================== GPS ===================== */
+function ambilGPS() {
+  return new Promise(function (res) {
+    if (!navigator.geolocation) { tampilGPS(); return res(GPS); }
+    navigator.geolocation.getCurrentPosition(function (p) {
+      GPS = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
+      tampilGPS(); res(GPS);
+    }, function () { tampilGPS(); res(GPS); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  });
+}
+function tampilGPS() {
+  var el = $('gpsInfo');
+  if (GPS) {
+    el.className = 'info ok';
+    el.textContent = '📍 Lokasi: ' + GPS.lat.toFixed(6) + ', ' + GPS.lng.toFixed(6) + ' (±' + GPS.acc + ' m)';
+  } else {
+    el.className = 'info warn';
+    el.textContent = '📍 Lokasi tidak didapat. Aktifkan GPS & izinkan akses lokasi di browser.';
+  }
+}
+
+/* ===================== FOTO + WATERMARK ===================== */
+function ambilFoto(input, jenis) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  loading(true, 'Memproses foto & lokasi...');
+  var judul = jenis === 'lama' ? 'kWh METER LAMA (DIBONGKAR)' : 'kWh METER SEMENTARA (DIPASANG)';
+  Promise.all([bacaGambar(file), ambilGPS()]).then(function (r) {
+    var dataUrl = watermark(r[0], judul);
+    FOTO[jenis] = dataUrl;
+    $(jenis === 'lama' ? 'fotoLamaPrev' : 'fotoBaruPrev').innerHTML = '<img src="' + dataUrl + '">';
+  }).catch(function () { alertErr('Gagal memproses foto, coba ambil ulang.'); })
+    .then(function () { loading(false); input.value = ''; });
+}
+function bacaGambar(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () { res(img); };
+    img.onerror = rej;
+    img.src = url;
+  });
+}
+function watermark(img, judul) {
+  var MAX = 1600, s = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+  var W = Math.round(img.naturalWidth * s), H = Math.round(img.naturalHeight * s);
+  var c = document.createElement('canvas'); c.width = W; c.height = H;
+  var x = c.getContext('2d');
+  x.drawImage(img, 0, 0, W, H);
+  var now = new Date();
+  var tgl = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Makassar', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  var jam = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  var baris = [
+    judul,
+    tgl + '  ' + jam + ' WITA',
+    GPS ? ('Lat ' + GPS.lat.toFixed(6) + '  Long ' + GPS.lng.toFixed(6) + '  (±' + GPS.acc + ' m)') : 'Koordinat tidak tersedia',
+    'IDPEL ' + ($('IDPEL').value || '-') + '  |  PLN ' + namaULP()
+  ];
+  var fs = Math.max(14, Math.round(Math.min(W, H) * 0.035)), lh = fs * 1.35, pad = fs * 0.7;
+  var bh = baris.length * lh + pad * 2;
+  x.fillStyle = 'rgba(0,0,0,0.55)';
+  x.fillRect(0, H - bh, W, bh);
+  x.fillStyle = '#ffffff';
+  x.textBaseline = 'top';
+  baris.forEach(function (t, i) {
+    x.font = (i === 0 ? 'bold ' : '') + fs + 'px Arial, sans-serif';
+    x.fillText(t, pad, H - bh + pad + i * lh, W - pad * 2);
+  });
+  return c.toDataURL('image/jpeg', 0.75);
+}
+
+/* ===================== TANDA TANGAN ===================== */
+function SigPad(canvas) {
+  var ctx = canvas.getContext('2d'), drawing = false, empty = true, last = null;
+  function pos(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  canvas.addEventListener('pointerdown', function (e) { drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); e.preventDefault(); });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drawing) return;
+    var p = pos(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p; empty = false; e.preventDefault();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { canvas.addEventListener(ev, function () { drawing = false; }); });
+  this.resize = function () {
+    var r = window.devicePixelRatio || 1;
+    canvas.width = canvas.offsetWidth * r; canvas.height = canvas.offsetHeight * r;
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0a2a66';
+    empty = true;
+  };
+  this.clear = function () { ctx.clearRect(0, 0, canvas.width, canvas.height); empty = true; };
+  this.isEmpty = function () { return empty; };
+  this.toDataURL = function () { return canvas.toDataURL('image/png'); };
+}
+var sigPetugas = new SigPad($('sigPetugas'));
+var sigPelanggan = new SigPad($('sigPelanggan'));
+
+/* ===================== SIMPAN ===================== */
+function kumpulkan() {
+  var d = {};
+  document.querySelectorAll('#f [data-k]').forEach(function (el) { d[el.getAttribute('data-k')] = (el.value || '').trim(); });
+  ['GANTI_MCB', 'LAMA_KWH_JENIS', 'LAMA_MCB_SEGEL', 'BARU_MCB_SEGEL', 'LAMA_SEGEL_TERMINAL', 'BARU_SEGEL_TERMINAL', 'LAMA_SEGEL_OA', 'BARU_SEGEL_OA']
+    .forEach(function (n) { d[n] = radio(n); });
+  var usulan = [];
+  if (d.GANTI_MCB === 'YA') {
+    ['LAMA', 'BARU'].forEach(function (p) {
+      if ($(p + '_pilihMCB').value === LAIN && d[p + '_MCB_MERK'])
+        usulan.push({ JENIS_DATA: 'MCB', MERK: d[p + '_MCB_MERK'], TYPE: d[p + '_MCB_TYPE'], KET: d.PHASA_LAYANAN });
+    });
+  } else {
+    ['LAMA', 'BARU'].forEach(function (p) {
+      ['_MCB_MERK', '_MCB_TYPE', '_MCB_UKURAN', '_MCB_SEGEL', '_MCB_NO_SEGEL'].forEach(function (k) { d[p + k] = ''; });
+    });
+  }
+  if ($('pilihMerkLama').value === LAIN && d.LAMA_KWH_MERK)
+    usulan.push({ JENIS_DATA: 'KWH METER', MERK: d.LAMA_KWH_MERK, TYPE: d.LAMA_KWH_TYPE, KET: d.LAMA_KWH_JENIS });
+  d._usulan = usulan;
+  d.NO_HP = d.NO_HP.replace(/[\s\-.]/g, '');
+  if (GPS) { d.LATITUDE = GPS.lat.toFixed(6); d.LONGITUDE = GPS.lng.toFixed(6); }
+  d._fotoLama = FOTO.lama; d._fotoBaru = FOTO.baru;
+  d._ttdPetugas = sigPetugas.isEmpty() ? '' : sigPetugas.toDataURL();
+  d._ttdPelanggan = sigPelanggan.isEmpty() ? '' : sigPelanggan.toDataURL();
+  return d;
+}
+function cekForm(d) {
+  var wajib = [['KODE_ULP', 'ULP'], ['IDPEL', 'ID Pelanggan'], ['NAMA', 'Nama'], ['ALAMAT', 'Alamat'], ['NO_HP', 'No HP'],
+    ['PHASA_LAYANAN', 'Jumlah phasa layanan'], ['JAM_LAPOR', 'Jam lapor'], ['NAMA_PELAPOR', 'Nama pelapor'],
+    ['PENYEBAB', 'Penyebab gangguan'], ['LAMA_KWH_JENIS', 'Jenis kWh lama'], ['LAMA_KWH_NO_SERI', 'No seri kWh lama'],
+    ['LAMA_STAND', 'Stand/sisa kWh lama'], ['BARU_NO_METER', 'kWh meter sementara'],
+    ['BARU_STAND', 'Stand/sisa kWh sementara'], ['PETUGAS_1', 'Petugas 1'],
+    ['_fotoLama', 'Foto kWh lama'], ['_fotoBaru', 'Foto kWh sementara'], ['_ttdPetugas', 'TTD petugas'], ['_ttdPelanggan', 'TTD pelanggan']];
+  if (d.GANTI_MCB === 'YA') wajib.push(['LAMA_MCB_MERK', 'Merk MCB dibongkar'], ['BARU_MCB_MERK', 'Merk MCB dipasang']);
+  if ($('pilihMerkLama').value === LAIN) wajib.push(['LAMA_KWH_MERK', 'Merk kWh lama']);
+  var kurang = wajib.filter(function (w) { return !d[w[0]]; }).map(function (w) { return w[1]; });
+  if (kurang.length) return 'Belum diisi: ' + kurang.join(', ');
+  if (!/^\d{12}$/.test(d.IDPEL)) return 'IDPEL harus 12 digit angka.';
+  var menit = function (j) { var m = String(j).split(':'); return (+m[0]) * 60 + (+m[1] || 0); };
+  var skr = jamSekarang();
+  if (d.JAM_LAPOR > skr && menit(d.JAM_LAPOR) - menit(skr) <= 360)
+    return 'Jam lapor (' + d.JAM_LAPOR + ') lebih lambat dari jam sekarang (' + skr + '). Periksa kembali jam lapor.';
+  if (!/^(\+62|62|0)8\d{7,12}$/.test(d.NO_HP)) return 'Format No HP tidak valid (contoh: 081234567890).';
+  if (d.PENYEBAB.toUpperCase() === 'LAINNYA' && !d.KETERANGAN) return 'Penyebab LAINNYA wajib diisi keterangannya.';
+  var ptg = [d.PETUGAS_1, d.PETUGAS_2, d.PETUGAS_3, d.PETUGAS_4].filter(Boolean);
+  if (ptg.length !== new Set(ptg).size) return 'Nama petugas tidak boleh dipilih dua kali.';
+  if (!/^TIDAK TERBACA$|^\d+([.,]\d+)?$/.test(d.LAMA_STAND)) return 'Stand/sisa kWh lama harus angka (gunakan titik untuk desimal).';
+  if (!/^\d+([.,]\d+)?$/.test(d.BARU_STAND)) return 'Stand/sisa kWh sementara harus angka.';
+  return '';
+}
+function alertErr(t) { pesan('err', t ? '⚠ ' + esc(t) : '', 'warn'); if (t) $('err').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+function simpan() {
+  var d = kumpulkan();
+  var e = cekForm(d);
+  if (e) return alertErr(e);
+  if (!GPS) alertErr('Lokasi GPS tidak didapat. BA tetap disimpan tanpa koordinat.');
+  $('btnSimpan').disabled = true;
+  loading(true, 'Menyimpan & membuat PDF... Mohon tunggu, jangan tutup halaman.');
+  server('simpanBA', PIN, d).then(function (r) {
+    pesan('err', '');
+    $('f').classList.add('hidden');
+    $('hasil').classList.remove('hidden');
+    $('hasilNo').textContent = r.noBA;
+    $('hasilPdf').href = r.pdfUrl;
+    PDF = r.pdfBase64 ? { blob: base64KeBlob(r.pdfBase64, 'application/pdf'), nama: r.namaFile || (r.noBA.replace(/\//g, '-') + '.pdf') } : null;
+    pesan('shareMsg', '');
+    window.scrollTo(0, 0);
+  }).catch(function (err) {
+    alertErr('Gagal menyimpan: ' + err.message);
+  }).then(function () { loading(false); $('btnSimpan').disabled = false; });
+}
+
+/* ===================== UNDUH & BAGIKAN PDF ===================== */
+function base64KeBlob(b64, tipe) {
+  var bin = atob(b64), n = bin.length, arr = new Uint8Array(n);
+  for (var i = 0; i < n; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: tipe });
+}
+function unduhPdf() {
+  if (!PDF) return pesan('shareMsg', 'File PDF tidak tersedia, buka lewat Google Drive.', 'warn');
+  var url = URL.createObjectURL(PDF.blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = PDF.nama; a.target = '_blank';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  pesan('shareMsg', '✔ PDF diunduh. Cek folder <b>Download</b> / <b>Unduhan</b> di HP.', 'ok');
+}
+function bagikanPdf() {
+  if (!PDF) return pesan('shareMsg', 'File PDF tidak tersedia, buka lewat Google Drive.', 'warn');
+  var file;
+  try { file = new File([PDF.blob], PDF.nama, { type: 'application/pdf' }); } catch (e) { file = null; }
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: 'Berita Acara ' + $('hasilNo').textContent, text: 'BA Pemasangan kWh Meter Sementara ' + $('hasilNo').textContent })
+      .then(function () { pesan('shareMsg', '✔ PDF dibagikan.', 'ok'); })
+      .catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        gagalBagikan();
+      });
+  } else {
+    gagalBagikan();
+  }
+}
+function gagalBagikan() {
+  unduhPdf();
+  pesan('shareMsg', 'HP/browser ini tidak mendukung bagikan langsung. PDF sudah <b>diunduh</b>, silakan kirim dari WhatsApp: ' +
+    'buka chat → 📎 lampiran → <b>Dokumen</b> → pilih file BA di folder Download.', 'warn');
+}
+
+function baru() {
+  $('f').reset();
+  FOTO = { lama: null, baru: null };
+  PDF = null;
+  $('fotoLamaPrev').innerHTML = ''; $('fotoBaruPrev').innerHTML = '';
+  $('plgInfo').innerHTML = ''; $('meterInfo').innerHTML = ''; pesan('err', '');
+  $('NAMA').readOnly = true; $('ALAMAT').readOnly = true; $('LAMA_STAND').readOnly = false;
+  $('TINDAKAN').value = 'Pasang kWh meter sementara';
+  $('JAM_LAPOR').value = jamSekarang();
+  gantiMCB(); gantiULP(); gantiPhasa(false); gantiJenisLama();
+  terapkanDefaultUser();
+  $('hasil').classList.add('hidden');
+  $('f').classList.remove('hidden');
+  sigPetugas.resize(); sigPelanggan.resize();
+  muatMeter(); ambilGPS();
+  window.scrollTo(0, 0);
+}
+
+/* ===================== PWA: install & service worker ===================== */
+var promptInstall = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault(); promptInstall = e;
+  $('installBox').classList.remove('hidden');
+});
+window.addEventListener('appinstalled', function () { $('installBox').classList.add('hidden'); });
+function installApp() {
+  if (!promptInstall) return;
+  promptInstall.prompt();
+  promptInstall.userChoice.then(function () { promptInstall = null; $('installBox').classList.add('hidden'); });
+}
+(function () {
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios && !standalone) $('iosHint').classList.remove('hidden');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+
+/* Login otomatis jika sesi tersimpan di HP */
+(function () {
+  var u = bacaSesi();
+  if (u && u.token) { USER = u; PIN = u.token; $('nip').value = u.nip || ''; mulai(); }
+})();
+window.addEventListener('resize', function () {
+  if (sigPetugas.isEmpty()) sigPetugas.resize();
+  if (sigPelanggan.isEmpty()) sigPelanggan.resize();
+});
+</script>
+</body>
+</html>

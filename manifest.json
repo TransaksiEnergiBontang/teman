@@ -1,0 +1,18 @@
+{
+  "name": "TEMAN – Teman Kerja Transaksi Energi",
+  "short_name": "TEMAN",
+  "description": "Aplikasi kerja Transaksi Energi PLN UP3 Bontang",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b5394",
+  "theme_color": "#0b5394",
+  "lang": "id",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
